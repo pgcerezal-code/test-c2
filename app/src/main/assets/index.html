@@ -50,6 +50,7 @@ button:disabled{cursor:default}
 .mascot{width:120px;height:130px}
 .mascot.happy{animation:jump .5s}.mascot.sad{animation:shake .5s}
 @keyframes jump{50%{transform:translateY(-14px)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tema summary{cursor:pointer;list-style:none}.tema summary::-webkit-details-marker{display:none}.tema summary b:after{content:' ▾'}.tema[open] summary b:after{content:' ▴'}
 .snd{width:auto;display:inline-block;min-height:44px;margin:0;padding:6px 12px;font-size:15px}
 .big{font-size:56px;line-height:1;margin:8px 0}
 @media(prefers-reduced-motion:reduce){.burst,.conf,.mascot{animation:none!important}.burst{opacity:0}}
@@ -68,6 +69,7 @@ const LOGROS=[
 const OK=["¡ZAS!","¡BOOM!","¡CRACK!","¡TOMA!","¡WOW!"],KO=["¡OUCH!","¡CHOF!","¡UPS!","¡GLUPS!"];
 const FRASE_OK=["¡Eso es! ¡Ya hueles a plaza fija!","¡Toma ya! El BOE te tiene miedo.","¡Sellado y aprobado!","¡Imparable, compañera!"];
 const FRASE_KO=["¡No pasa nada! De los fallos se aprende.","Uy, casi... ¡la próxima es tuya!","Apúntatela, que esta cae en el examen."];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let S={xp:0,tests:0,logros:{},mejor:{},fallos:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('c2comic')||'{}'))}catch(e){}
@@ -123,19 +125,26 @@ function inicio(){
   <div class="bar"><i style="width:${nv==NIVELES.length-1?100:xpNv/1.5}%"></i></div>
   <div class="stats"><span class="chip y">⚡ ${S.xp} puntos</span><span class="chip">📝 ${S.tests} tests</span></div></div>
  <div class="panel" style="background:var(--y)"><b>⭐ = cae mucho en examen.</b> Siempre salen en tus partidas, y las que falles vuelven hasta que las aciertes.</div>
- ${temas.map((t,k)=>`<div class="panel"><span class="cap">${t}</span>
-  <div class="stats" style="margin:0 0 4px"><span class="chip y">⭐ ${TEMAS[t].filter(q=>q.f).length} estrella</span><span class="chip">${TEMAS[t].length} preguntas</span>${S.mejor[t]?`<span class="chip r">🏆 ${S.mejor[t]}</span>`:''}${nf(t)?`<span class="chip r">🔁 ${nf(t)} por repasar</span>`:''}</div>
+ <div class="panel"><span class="cap">🎲 Simulacro de examen</span><p style="margin:4px 0">Preguntas mezcladas de muchos temas, como el día del examen.</p>
+  <button class="go" data-t="SIM:I" data-m="30">BLOQUE I · 30 PREGUNTAS</button>
+  <button class="go b" data-t="SIM:II" data-m="30">BLOQUE II · 30 PREGUNTAS</button>
+  <button class="go b" data-t="SIM:ALL" data-m="60">EXAMEN COMPLETO · 60</button></div>
+ ${[['Bloque I · Organización pública',t=>!t.startsWith('Bloque II')],['Bloque II · Actividad administrativa y ofimática',t=>t.startsWith('Bloque II')]].map(([bt,fn])=>{const ts=temas.filter(fn);if(!ts.length)return '';return `<h2 class="t" style="font-size:28px;margin:22px 0 4px">${bt}</h2>`+ts.map(t=>{const k=temas.indexOf(t);return `<details class="panel tema"><summary><b>${t.replace(/^Bloque II · /,'')}</b><div class="stats" style="margin:6px 0 0"><span class="chip y">⭐ ${TEMAS[t].filter(q=>q.f).length}</span><span class="chip">${TEMAS[t].length} preguntas</span>${S.mejor[t]?`<span class="chip r">🏆 ${S.mejor[t]}</span>`:''}${nf(t)?`<span class="chip r">🔁 ${nf(t)}</span>`:''}</div></summary>
   <button class="go" data-t="${k}" data-m="10">¡A JUGAR! · 10 PREGUNTAS</button>
   <button class="go b" data-t="${k}" data-m="star">⭐ SOLO LAS QUE MÁS CAEN</button>
-  <button class="go b" data-t="${k}" data-m="all">JEFE FINAL · LAS ${TEMAS[t].length}</button></div>`).join('')}
+  <button class="go b" data-t="${k}" data-m="all">JEFE FINAL · LAS ${TEMAS[t].length}</button></details>`}).join('')}).join('')}
  <div class="panel"><span class="cap">Vitrina de medallas</span><div class="medals">
   ${LOGROS.map(l=>`<div class="medal ${S.logros[l.id]?'':'off'}"><div style="font-size:34px">${l.i}</div>${l.n}</div>`).join('')}</div></div>`;
  bindSonido();
- app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>empezar(temas[b.dataset.t],b.dataset.m));
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>empezar(b.dataset.t.startsWith('SIM')?b.dataset.t:temas[b.dataset.t],b.dataset.m));
 }
 let qs=[],i=0,ac=0,fa=0,racha=0,maxR=0,xpT=0,temaA,modoA;
 const mezclar=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-function empezar(t,m){temaA=t;modoA=m;const T=TEMAS[t];
+function poolSim(t){const ks=Object.keys(TEMAS).filter(k=>t==='SIM:ALL'||(t==='SIM:II')===k.startsWith('Bloque II'));return ks.flatMap(k=>TEMAS[k])}
+function empezar(t,m){temaA=t;modoA=m;const sim=t.startsWith('SIM'),T=sim?poolSim(t):TEMAS[t];
+ if(sim){const n=+m,est=mezclar(T.filter(q=>q.f)).slice(0,Math.round(n/2)),fal=mezclar(T.filter(q=>!est.includes(q)&&S.fallos[q.p])).slice(0,Math.round(n/4));
+  const resto=mezclar(T.filter(q=>!est.includes(q)&&!fal.includes(q)));qs=mezclar([...est,...fal,...resto].slice(0,n))}
+ else 
  if(m==='star')qs=mezclar(T.filter(q=>q.f));
  else if(m==='all')qs=mezclar(T);
  else{const est=mezclar(T.filter(q=>q.f)).slice(0,6),fal=mezclar(T.filter(q=>!est.includes(q)&&S.fallos[q.p]));
@@ -145,8 +154,8 @@ function mostrar(){
  const q=qs[i];
  app.innerHTML=`<div class="top"><span class="cap">Viñeta ${i+1} de ${qs.length}</span><span class="chip r">🔥 Racha ${racha}</span><span class="chip y">⚡ +${xpT}</span></div>
  <div class="bar"><i style="width:${i/qs.length*100}%"></i></div>
- <div class="panel">${q.f?'<span class="cap">⭐ ¡CAE MUCHO!</span> ':''}${q.x?`<span class="cap" style="background:#bfe0ff">📜 ${q.x}</span> `:''}${S.fallos[q.p]?'<span class="cap" style="background:#ffc9c6">🔁 La fallaste</span>':''}<h2>${q.p}</h2>
- ${q.o.map((o,k)=>`<button id="o${k}"><span class="letter">${'ABCD'[k]}</span>${o}</button>`).join('')}<div id="fb"></div></div>`;
+ <div class="panel">${q.f?'<span class="cap">⭐ ¡CAE MUCHO!</span> ':''}${q.x?`<span class="cap" style="background:#bfe0ff">📜 ${q.x}</span> `:''}${S.fallos[q.p]?'<span class="cap" style="background:#ffc9c6">🔁 La fallaste</span>':''}<h2>${esc(q.p)}</h2>
+ ${q.o.map((o,k)=>`<button id="o${k}"><span class="letter">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}<div id="fb"></div></div>`;
  q.o.forEach((_,k)=>document.getElementById('o'+k).onclick=()=>responder(k));
 }
 function responder(k){
@@ -158,7 +167,7 @@ function responder(k){
  else{fa++;racha=0;document.getElementById('o'+k).classList.add('ko');tristeza();estallido(pick(KO),'#2e86de')}
  document.getElementById('fb').innerHTML=`<div class="hero" style="margin-top:12px">${mascota(bien?'happy':'sad')}
   <div class="bub">${bien?pick(FRASE_OK)+(racha>=3?` <b>¡Racha x${racha}! +5 extra</b>`:''):pick(FRASE_KO)}</div></div>
-  <div class="exp">📖 ${q.e}</div><button class="go" id="sig">${i+1<qs.length?'¡SIGUIENTE!':'¡VER RESULTADO!'}</button>`;
+  <div class="exp">📖 ${esc(q.e)}</div><button class="go" id="sig">${i+1<qs.length?'¡SIGUIENTE!':'¡VER RESULTADO!'}</button>`;
  document.getElementById('sig').onclick=()=>{i++;i<qs.length?mostrar():fin()};
  document.getElementById('sig').scrollIntoView({behavior:'smooth',block:'center'});
 }
