@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'es.patri.testc2'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'es.patri.testc2'
+        minSdk 24
+        targetSdk 34
+        versionCode 4
+        versionName '0.4-temas1-7'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

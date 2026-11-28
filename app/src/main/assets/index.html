@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test C2 Cómic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: divertida, de tebeo, animando siempre
+   IDEA: cada pregunta es una viñeta de cómic
+   PICTURE: Sellito, la mascota sello de registro, que reacciona
+   COLOUR and TYPE: amarillo cómic, rojo, azul, tinta negra; Bangers + Comic Neue
+   LAYOUT: una columna, viñetas con borde grueso */
+:root{color-scheme:light dark;--bg:light-dark(#fff3c4,#1d1b2f);--dot:light-dark(#f5c84c,#2d2a4a);--ink:#111;--y:#ffd23f;--r:#ef3e36;--b:#2e86de;--g:#2bb673}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:17px/1.45 "Comic Neue","Comic Sans MS",cursive;color:var(--ink);overflow-x:clip;min-height:100vh;
+ background:var(--bg) radial-gradient(var(--dot) 2px,transparent 2.5px) 0 0/14px 14px}
+main{max-width:560px;margin:auto;padding:14px}
+.t{font-family:Bangers,Impact,sans-serif;letter-spacing:1px;font-weight:400}
+.panel{background:#fff;border:4px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--ink);padding:16px;margin:14px 0;position:relative}
+.cap{background:var(--y);border:3px solid var(--ink);display:inline-block;padding:2px 10px;font-size:15px;font-weight:700;transform:rotate(-2deg);margin-bottom:8px}
+h1{font-size:44px;line-height:1.05;margin:0;color:var(--r);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
+h2{font-size:21px;line-height:1.25;margin:6px 0 10px}
+.hero{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+.bub{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:10px 14px;position:relative;font-weight:700}
+.bub:after{content:"";position:absolute;left:-16px;top:24px;border:9px solid transparent;border-right:14px solid var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--b);color:#fff;border:3px solid var(--ink);border-radius:30px;padding:3px 12px;font-weight:700;font-size:15px}
+.chip.y{background:var(--y);color:var(--ink)}.chip.r{background:var(--r)}
+.bar{height:16px;border:3px solid var(--ink);border-radius:10px;background:#eee;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--g) 0 10px,#5fd39a 10px 20px);transition:width .6s}
+button{font:inherit;font-weight:700;display:block;width:100%;text-align:left;font-size:17px;min-height:52px;padding:12px 14px;margin:10px 0;
+ border:3px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .08s}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:4px solid var(--b);outline-offset:2px}
+.go{background:var(--r);color:#fff;text-align:center;font-family:Bangers,Impact,sans-serif;font-size:24px;letter-spacing:1px}
+.go.b{background:var(--b)}
+.ok{background:#bff0d4!important}.ko{background:#ffc9c6!important}
+button:disabled{cursor:default}
+.letter{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--y);border:2px solid var(--ink);margin-right:8px;font-family:Bangers,Impact,sans-serif}
+.exp{background:#fff8d6;border:3px dashed var(--ink);border-radius:8px;padding:10px;margin-top:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.medal{text-align:center;font-weight:700;font-size:14px;padding:8px;border:3px solid var(--ink);border-radius:8px;background:#fff}
+.medal.off{opacity:.35;filter:grayscale(1)}
+.burst{position:fixed;left:50%;top:38%;width:260px;height:200px;margin:-100px 0 0 -130px;pointer-events:none;z-index:9;animation:pop .9s ease-out forwards}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}25%{transform:scale(1.15) rotate(4deg);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.1);opacity:0}}
+.conf{position:fixed;top:-12px;width:10px;height:14px;z-index:8;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.mascot{width:120px;height:130px}
+.mascot.happy{animation:jump .5s}.mascot.sad{animation:shake .5s}
+@keyframes jump{50%{transform:translateY(-14px)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.snd{width:auto;display:inline-block;min-height:44px;margin:0;padding:6px 12px;font-size:15px}
+.big{font-size:56px;line-height:1;margin:8px 0}
+@media(prefers-reduced-motion:reduce){.burst,.conf,.mascot{animation:none!important}.burst{opacity:0}}
+@media(max-width:420px){h1{font-size:36px}.hero{grid-template-columns:90px minmax(0,1fr)}.mascot{width:90px;height:100px}}
+</style></head><body>
+<main id="app"></main>
+<script src="preguntas.js"></script>
+<script>
+{
+const app=document.getElementById('app');
+const NIVELES=["Opositor novato","Aprendiz de ventanilla","Funcionario en prácticas","Jefe de negociado","Leyenda del BOE"];
+const LOGROS=[
+ {id:"primero",n:"Primer acierto",i:"⭐"},{id:"racha3",n:"Racha x3",i:"🔥"},{id:"racha5",n:"Racha x5",i:"🌋"},
+ {id:"bronce",n:"Medalla bronce",i:"🥉"},{id:"plata",n:"Medalla plata",i:"🥈"},{id:"oro",n:"Medalla oro",i:"🥇"},
+ {id:"pleno",n:"¡Pleno total!",i:"👑"},{id:"constante",n:"3 tests hechos",i:"📚"}];
+const OK=["¡ZAS!","¡BOOM!","¡CRACK!","¡TOMA!","¡WOW!"],KO=["¡OUCH!","¡CHOF!","¡UPS!","¡GLUPS!"];
+const FRASE_OK=["¡Eso es! ¡Ya hueles a plaza fija!","¡Toma ya! El BOE te tiene miedo.","¡Sellado y aprobado!","¡Imparable, compañera!"];
+const FRASE_KO=["¡No pasa nada! De los fallos se aprende.","Uy, casi... ¡la próxima es tuya!","Apúntatela, que esta cae en el examen."];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let S={xp:0,tests:0,logros:{},mejor:{},fallos:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('c2comic')||'{}'))}catch(e){}
+S.fallos=S.fallos||{};
+const guardar=()=>{try{localStorage.setItem('c2comic',JSON.stringify(S))}catch(e){}};
+let sonido=true,ctx=null;
+function tono(f,t,d,tipo='triangle',v=.18,f2){
+ if(!sonido)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+ const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+t;o.type=tipo;o.frequency.setValueAtTime(f,s);
+ if(f2)o.frequency.linearRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+ o.connect(g);g.connect(ctx.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const alegria=()=>[523,659,784,1047].forEach((f,k)=>tono(f,k*.09,.22,'square',.09));
+const tristeza=()=>[[392,370],[370,349],[349,330],[330,247]].forEach((f,k)=>tono(f[0],k*.3,k==3?.7:.3,'sawtooth',.07,f[1]));
+const fanfarria=()=>[[523,0],[523,.15],[523,.3],[659,.45],[784,.75],[659,.95],[784,1.1],[1047,1.3]].forEach(([f,t])=>tono(f,t,.28,'square',.08));
+const nivel=()=>Math.min(NIVELES.length-1,Math.floor(S.xp/150));
+function mascota(cara){
+ const boca=cara==='sad'?'M44 92 Q60 80 76 92':'M42 84 Q60 102 78 84';
+ const ojos=cara==='sad'?'<path d="M40 66 l10 4 M80 66 l-10 4" stroke="#111" stroke-width="3"/>':'';
+ return `<svg class="mascot ${cara||''}" viewBox="0 0 120 130" aria-label="Sellito, la mascota">
+ <ellipse cx="60" cy="124" rx="40" ry="5" fill="#0003"/>
+ <circle cx="60" cy="18" r="15" fill="#ef3e36" stroke="#111" stroke-width="4"/><circle cx="55" cy="13" r="4" fill="#fff8"/>
+ <rect x="52" y="30" width="16" height="16" fill="#c9302c" stroke="#111" stroke-width="4"/>
+ <rect x="14" y="44" width="92" height="62" rx="12" fill="#ffd23f" stroke="#111" stroke-width="4"/>
+ <rect x="20" y="48" width="80" height="10" rx="5" fill="#fff6"/>
+ ${ojos}<circle cx="45" cy="74" r="7" fill="#111"/><circle cx="75" cy="74" r="7" fill="#111"/><circle cx="47" cy="72" r="2.5" fill="#fff"/><circle cx="77" cy="72" r="2.5" fill="#fff"/>
+ <path d="${boca}" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+ <rect x="8" y="104" width="104" height="14" rx="4" fill="#2e86de" stroke="#111" stroke-width="4"/>
+ <text x="60" y="115" font-family="Bangers,Impact" font-size="11" text-anchor="middle" fill="#fff">APTO</text></svg>`}
+function estallido(txt,color){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ let pts='';for(let k=0;k<24;k++){const a=k/24*Math.PI*2,r=k%2?70:100;pts+=`${130+Math.cos(a)*r*1.25},${100+Math.sin(a)*r*.9} `}
+ const d=document.createElement('div');d.className='burst';
+ d.innerHTML=`<svg viewBox="0 0 260 200" width="260" height="200"><polygon points="${pts}" fill="${color}" stroke="#111" stroke-width="5"/>
+ <text x="130" y="116" text-anchor="middle" font-family="Bangers,Impact" font-size="50" fill="#fff" stroke="#111" stroke-width="2">${txt}</text></svg>`;
+ document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
+function confeti(n){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cs=['#ef3e36','#ffd23f','#2e86de','#2bb673','#fff'];
+ for(let k=0;k<n;k++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';
+  c.style.background=pick(cs);c.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2100)}}
+let nuevos=[];
+function logro(id){if(!S.logros[id]){S.logros[id]=1;nuevos.push(id)}}
+const btnSonido=()=>`<button class="snd" id="snd">${sonido?'🔊 Sonido':'🔇 Sin sonido'}</button>`;
+function bindSonido(){const b=document.getElementById('snd');if(b)b.onclick=()=>{sonido=!sonido;b.textContent=sonido?'🔊 Sonido':'🔇 Sin sonido';if(sonido)alegria()}}
+function inicio(){
+ const nv=nivel(),xpNv=S.xp%150,temas=Object.keys(TEMAS);
+ const nf=t=>TEMAS[t].filter(q=>S.fallos[q.p]).length;
+ app.innerHTML=`<div class="top"><span class="cap">Episodio 1</span>${btnSonido()}</div>
+ <h1 class="t">¡OPOSITA, PATRI!</h1>
+ <div class="panel hero">${mascota('happy')}<div class="bub">¡Hola! Soy <b>Sellito</b>. Cada acierto te da puntos y medallas. ¿Vamos a por la plaza?</div></div>
+ <div class="panel"><span class="cap">Tu ficha</span>
+  <div class="t" style="font-size:26px">Nivel ${nv+1}: ${NIVELES[nv]}</div>
+  <div class="bar"><i style="width:${nv==NIVELES.length-1?100:xpNv/1.5}%"></i></div>
+  <div class="stats"><span class="chip y">⚡ ${S.xp} puntos</span><span class="chip">📝 ${S.tests} tests</span></div></div>
+ <div class="panel" style="background:var(--y)"><b>⭐ = cae mucho en examen.</b> Siempre salen en tus partidas, y las que falles vuelven hasta que las aciertes.</div>
+ ${temas.map((t,k)=>`<div class="panel"><span class="cap">${t}</span>
+  <div class="stats" style="margin:0 0 4px"><span class="chip y">⭐ ${TEMAS[t].filter(q=>q.f).length} estrella</span><span class="chip">${TEMAS[t].length} preguntas</span>${S.mejor[t]?`<span class="chip r">🏆 ${S.mejor[t]}</span>`:''}${nf(t)?`<span class="chip r">🔁 ${nf(t)} por repasar</span>`:''}</div>
+  <button class="go" data-t="${k}" data-m="10">¡A JUGAR! · 10 PREGUNTAS</button>
+  <button class="go b" data-t="${k}" data-m="star">⭐ SOLO LAS QUE MÁS CAEN</button>
+  <button class="go b" data-t="${k}" data-m="all">JEFE FINAL · LAS ${TEMAS[t].length}</button></div>`).join('')}
+ <div class="panel"><span class="cap">Vitrina de medallas</span><div class="medals">
+  ${LOGROS.map(l=>`<div class="medal ${S.logros[l.id]?'':'off'}"><div style="font-size:34px">${l.i}</div>${l.n}</div>`).join('')}</div></div>`;
+ bindSonido();
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>empezar(temas[b.dataset.t],b.dataset.m));
+}
+let qs=[],i=0,ac=0,fa=0,racha=0,maxR=0,xpT=0,temaA,modoA;
+const mezclar=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function empezar(t,m){temaA=t;modoA=m;const T=TEMAS[t];
+ if(m==='star')qs=mezclar(T.filter(q=>q.f));
+ else if(m==='all')qs=mezclar(T);
+ else{const est=mezclar(T.filter(q=>q.f)).slice(0,6),fal=mezclar(T.filter(q=>!est.includes(q)&&S.fallos[q.p]));
+  const resto=mezclar(T.filter(q=>!est.includes(q)&&!fal.includes(q)));qs=mezclar([...est,...fal,...resto].slice(0,10))}
+ i=ac=fa=racha=maxR=xpT=0;nuevos=[];tono(660,0,.1,'square',.06);mostrar()}
+function mostrar(){
+ const q=qs[i];
+ app.innerHTML=`<div class="top"><span class="cap">Viñeta ${i+1} de ${qs.length}</span><span class="chip r">🔥 Racha ${racha}</span><span class="chip y">⚡ +${xpT}</span></div>
+ <div class="bar"><i style="width:${i/qs.length*100}%"></i></div>
+ <div class="panel">${q.f?'<span class="cap">⭐ ¡CAE MUCHO!</span> ':''}${q.x?`<span class="cap" style="background:#bfe0ff">📜 ${q.x}</span> `:''}${S.fallos[q.p]?'<span class="cap" style="background:#ffc9c6">🔁 La fallaste</span>':''}<h2>${q.p}</h2>
+ ${q.o.map((o,k)=>`<button id="o${k}"><span class="letter">${'ABCD'[k]}</span>${o}</button>`).join('')}<div id="fb"></div></div>`;
+ q.o.forEach((_,k)=>document.getElementById('o'+k).onclick=()=>responder(k));
+}
+function responder(k){
+ const q=qs[i];q.o.forEach((_,j)=>document.getElementById('o'+j).disabled=true);
+ document.getElementById('o'+q.c).classList.add('ok');const bien=k===q.c;
+ if(bien)delete S.fallos[q.p];else S.fallos[q.p]=1;guardar();
+ if(bien){ac++;racha++;maxR=Math.max(maxR,racha);const g=10+(racha>=3?5:0);xpT+=g;logro('primero');if(racha>=3)logro('racha3');if(racha>=5)logro('racha5');
+  alegria();estallido(pick(OK),'#ffd23f');confeti(racha>=3?40:20)}
+ else{fa++;racha=0;document.getElementById('o'+k).classList.add('ko');tristeza();estallido(pick(KO),'#2e86de')}
+ document.getElementById('fb').innerHTML=`<div class="hero" style="margin-top:12px">${mascota(bien?'happy':'sad')}
+  <div class="bub">${bien?pick(FRASE_OK)+(racha>=3?` <b>¡Racha x${racha}! +5 extra</b>`:''):pick(FRASE_KO)}</div></div>
+  <div class="exp">📖 ${q.e}</div><button class="go" id="sig">${i+1<qs.length?'¡SIGUIENTE!':'¡VER RESULTADO!'}</button>`;
+ document.getElementById('sig').onclick=()=>{i++;i<qs.length?mostrar():fin()};
+ document.getElementById('sig').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function fin(){
+ const nota=Math.max(0,(ac-fa/3)/qs.length*10),nt=nota.toFixed(2);
+ let med=null;if(nota>=9)med=['🥇','ORO','oro'];else if(nota>=7)med=['🥈','PLATA','plata'];else if(nota>=5)med=['🥉','BRONCE','bronce'];
+ if(med)logro(med[2]);if(ac===qs.length)logro('pleno');
+ S.tests++;if(S.tests>=3)logro('constante');
+ const nvAntes=nivel();S.xp+=xpT;const sube=nivel()>nvAntes;
+ if(!S.mejor[temaA]||nota>parseFloat(S.mejor[temaA]))S.mejor[temaA]=nt;guardar();
+ if(med||sube){fanfarria();confeti(80)}else tristeza();
+ const nl=LOGROS.filter(l=>nuevos.includes(l.id));
+ app.innerHTML=`<span class="cap">Fin del episodio</span><h1 class="t">${med?'¡VICTORIA!':'¡CASI!'}</h1>
+ <div class="panel" style="text-align:center"><div class="big">${med?med[0]:'💪'}</div>
+  <div class="t" style="font-size:30px">${med?'MEDALLA DE '+med[1]:'¡A por el bronce la próxima!'}</div>
+  <div class="t" style="font-size:44px;color:var(--r)">${nt} / 10</div>
+  <div class="stats" style="justify-content:center"><span class="chip" style="background:var(--g)">✔ ${ac} aciertos</span><span class="chip r">✘ ${fa} fallos</span><span class="chip y">⚡ +${xpT} puntos</span><span class="chip">🔥 Mejor racha ${maxR}</span></div>
+  <p style="font-size:14px;margin-bottom:0">Nota estilo AGE: cada fallo resta 1/3 de acierto.</p></div>
+ ${sube?`<div class="panel" style="background:var(--y)"><div class="t" style="font-size:28px">⬆ ¡SUBES DE NIVEL!</div>Ahora eres <b>${NIVELES[nivel()]}</b></div>`:''}
+ ${nl.length?`<div class="panel"><span class="cap">¡Nuevas medallas!</span><div class="medals">${nl.map(l=>`<div class="medal"><div style="font-size:34px">${l.i}</div>${l.n}</div>`).join('')}</div></div>`:''}
+ <div class="panel hero">${mascota(med?'happy':'sad')}<div class="bub">${med?'¡Así se hace! Esta medalla va directa a tu vitrina.':'¡Ánimo! Repasa las explicaciones y vuelve a intentarlo.'}</div></div>
+ <button class="go" id="otra">¡OTRA PARTIDA!</button><button class="go b" id="casa">VOLVER AL INICIO</button>`;
+ document.getElementById('otra').onclick=()=>empezar(temaA,modoA);
+ document.getElementById('casa').onclick=inicio;
+ scrollTo(0,0);
+}
+inicio();
+}
+</script></body></html>
