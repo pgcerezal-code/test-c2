@@ -5,6 +5,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Comic Relief";src:url(comic.ttf)}
+@font-face{font-family:"Fira Sans";font-weight:800;src:url(fira.ttf)}
+
 /* VOICE: divertida, de tebeo, animando siempre
    IDEA: cada pregunta es una viñeta de cómic
    PICTURE: Sellito, la mascota sello de registro, que reacciona
@@ -13,10 +16,10 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff3c4,#1d1b2f);--dot:light-dark(#f5c84c,#2d2a4a);--ink:#111;--y:#ffd23f;--r:#ef3e36;--b:#2e86de;--g:#2bb673}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;font:17px/1.45 "Comic Neue","Comic Sans MS",cursive;color:var(--ink);overflow-x:clip;min-height:100vh;
+body{margin:0;font:17px/1.45 "Comic Neue","Comic Relief","Comic Sans MS",cursive;color:var(--ink);overflow-x:clip;min-height:100vh;
  background:var(--bg) radial-gradient(var(--dot) 2px,transparent 2.5px) 0 0/14px 14px}
 main{max-width:560px;margin:auto;padding:14px}
-.t{font-family:Bangers,Impact,sans-serif;letter-spacing:1px;font-weight:400}
+.t{font-family:Bangers,"Fira Sans",Impact,sans-serif;letter-spacing:1px;font-weight:400}
 .panel{background:#fff;border:4px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--ink);padding:16px;margin:14px 0;position:relative}
 .cap{background:var(--y);border:3px solid var(--ink);display:inline-block;padding:2px 10px;font-size:15px;font-weight:700;transform:rotate(-2deg);margin-bottom:8px}
 h1{font-size:44px;line-height:1.05;margin:0;color:var(--r);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
@@ -33,11 +36,11 @@ button{font:inherit;font-weight:700;display:block;width:100%;text-align:left;fon
  border:3px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .08s}
 button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
 button:focus-visible{outline:4px solid var(--b);outline-offset:2px}
-.go{background:var(--r);color:#fff;text-align:center;font-family:Bangers,Impact,sans-serif;font-size:24px;letter-spacing:1px}
+.go{background:var(--r);color:#fff;text-align:center;font-family:Bangers,"Fira Sans",Impact,sans-serif;font-size:24px;letter-spacing:1px}
 .go.b{background:var(--b)}
 .ok{background:#bff0d4!important}.ko{background:#ffc9c6!important}
 button:disabled{cursor:default}
-.letter{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--y);border:2px solid var(--ink);margin-right:8px;font-family:Bangers,Impact,sans-serif}
+.letter{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--y);border:2px solid var(--ink);margin-right:8px;font-family:Bangers,"Fira Sans",Impact,sans-serif}
 .exp{background:#fff8d6;border:3px dashed var(--ink);border-radius:8px;padding:10px;margin-top:10px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
@@ -52,6 +55,7 @@ button:disabled{cursor:default}
 @keyframes jump{50%{transform:translateY(-14px)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .tema summary{cursor:pointer;list-style:none}.tema summary::-webkit-details-marker{display:none}.tema summary b:after{content:' ▾'}.tema[open] summary b:after{content:' ▴'}
 .tab{background:#f3f6ff;border:3px solid var(--ink);border-radius:6px;padding:10px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre;margin:6px 0 8px}
+.fichas-go{display:block;text-align:center;text-decoration:none;font-family:Bangers,"Fira Sans",Impact,sans-serif;font-size:24px;letter-spacing:1px;color:var(--ink);background:var(--y);border:3px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);padding:12px;margin:14px 0;min-height:52px}
 .snd{width:auto;display:inline-block;min-height:44px;margin:0;padding:6px 12px;font-size:15px}
 .big{font-size:56px;line-height:1;margin:8px 0}
 @media(prefers-reduced-motion:reduce){.burst,.conf,.mascot{animation:none!important}.burst{opacity:0}}
@@ -126,6 +130,7 @@ function inicio(){
   <div class="bar"><i style="width:${nv==NIVELES.length-1?100:xpNv/1.5}%"></i></div>
   <div class="stats"><span class="chip y">⚡ ${S.xp} puntos</span><span class="chip">📝 ${S.tests} tests</span></div></div>
  <div class="panel" style="background:var(--y)"><b>⭐ = cae mucho en examen.</b> Siempre salen en tus partidas, y las que falles vuelven hasta que las aciertes.</div>
+ <a class="fichas-go" href="fichas.html">📒 FICHAS DE REPASO</a>
  <div class="panel"><span class="cap">🎲 Simulacro de examen</span><p style="margin:4px 0">Preguntas mezcladas, como el día del examen.</p>
   <button class="go" data-t="SIM" data-m="I30,P30,II50">EXAMEN REAL · 110 PREGUNTAS</button>
   <button class="go b" data-t="SIM" data-m="I30,P30">PRIMERA PARTE · 60</button>
