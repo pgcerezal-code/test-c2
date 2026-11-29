@@ -1,13 +1,24 @@
 plugins { id 'com.android.application' }
 android {
+    signingConfigs {
+        fija {
+            storeFile file('catedra.keystore')
+            storePassword 'catedra2026'
+            keyAlias 'catedra'
+            keyPassword 'catedra2026'
+        }
+    }
     namespace 'es.patri.testc2'
     compileSdk 34
     defaultConfig {
         applicationId 'es.patri.testc2'
         minSdk 24
         targetSdk 34
-        versionCode 13
-        versionName '3.3-truco-mnemotecnia'
+        versionCode 14
+        versionName '3.4-firma-fija'
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.fija }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
