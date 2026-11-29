@@ -88,7 +88,7 @@ function elegirCuerpo(){
  <div class="panel hero">${mascota('happy')}<div class="bub">Elige tu cuerpo. Puedes cambiarlo cuando quieras desde el inicio.</div></div>
  <button class="go" data-c="C2">C2 · AUXILIAR ADMINISTRATIVO</button>
  <button class="go b" data-c="C1">C1 · ADMINISTRATIVO</button>
- <p style="font-weight:700;text-align:center">Administración General del Estado · Convocatoria BOE 22-12-2025</p>`;
+ <p style="font-weight:700;text-align:center">Administración General del Estado · Convocatoria BOE 26-11-2026</p>`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{CUERPO=b.dataset.c;try{localStorage.setItem('cuerpo',CUERPO)}catch(e){}cargar();tono(660,0,.1,'square',.06);inicio();scrollTo(0,0)});
 }
 let sonido=true,ctx=null;
