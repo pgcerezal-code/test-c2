@@ -1,5 +1,5 @@
 // f:1 = pregunta estrella (cae mucho) · x = origen (examen oficial INAP)
-const TEMAS = {
+var TEMAS = {
  "Tema 1 · Constitución y derechos": [
   {p:"¿En qué fecha fue ratificada la Constitución Española en referéndum?", o:["31 de octubre de 1978","6 de diciembre de 1978","27 de diciembre de 1978","29 de diciembre de 1978"], c:1, e:"Referéndum: 6/12/1978. Aprobada por las Cortes el 31/10, sancionada el 27/12 y publicada en el BOE el 29/12."},
   {p:"¿Cuándo entró en vigor la Constitución?", o:["El 6 de diciembre de 1978","El 1 de enero de 1979","El mismo día de su publicación en el BOE","A los 20 días de su publicación"], c:2, e:"Disposición final: entra en vigor el día de su publicación en el BOE (29/12/1978)."},
@@ -35,7 +35,7 @@ const TEMAS = {
   {p:"La persona del Rey:", o:["Es inviolable y no está sujeta a responsabilidad","Responde ante las Cortes","Responde ante el Tribunal Supremo","Es inviolable solo en actos oficiales"], c:0, f:1, e:"Art. 56.3: inviolable y no sujeta a responsabilidad; sus actos van refrendados."},
   {p:"La Corona es hereditaria en los sucesores de:", o:["S.M. Don Felipe VI","S.M. Don Alfonso XIII","S.M. Don Juan Carlos I de Borbón","S.M. Don Juan de Borbón"], c:2, e:"Art. 57.1: sucesores de S.M. Don Juan Carlos I de Borbón."},
   {p:"Quedan excluidos de la sucesión quienes contraigan matrimonio contra la expresa prohibición de:", o:["El Rey","Las Cortes Generales","El Rey y las Cortes Generales","El Gobierno"], c:2, e:"Art. 57.4: contra la expresa prohibición del Rey y de las Cortes Generales."},
-  {p:"Si el Rey fuera menor de edad, ejercerá la Regencia:", o:["El Presidente del Gobierno","El padre o la madre del Rey","Quien designen las Cortes","El Presidente del Congreso"], c:1, e:"Art. 59.1: el padre o la madre del Rey y, en su defecto, el pariente de mayor edad más próximo a suceder en la Corona."},
+  {p:"Si el Rey fuera menor de edad, ejercerá la Regencia:", o:["El Presidente del Gobierno","El padre o la madre del Rey","Quien designen las Cortes","El Presidente del Congreso"], c:1, e:"Art. 59.1: el padre o la madre del Rey y, en su defecto, el pariente mayor de edad más próximo a suceder en la Corona."},
   {p:"Será tutor del Rey menor:", o:["Quien designe el Gobierno","La persona nombrada en el testamento del Rey difunto, si es mayor de edad y español de nacimiento","Siempre el Regente","El Presidente del Tribunal Supremo"], c:1, e:"Art. 60.1. Si no lo hubiese nombrado, lo será el padre o la madre mientras permanezcan viudos."},
   {p:"La propuesta y nombramiento del Presidente del Gobierno los refrenda:", o:["El Presidente del Senado","El Presidente del Congreso","El Presidente del Gobierno saliente","El Ministro de la Presidencia"], c:1, e:"Art. 64.1: los refrenda el Presidente del Congreso."}
  ],
@@ -231,7 +231,7 @@ TEMAS["Tema 15 · El presupuesto del Estado"] = [
   {p:"El proyecto de Ley de Presupuestos Generales del Estado será remitido a las Cortes Generales:", o:["Antes del día 1 de septiembre","Antes del día 31 de diciembre","Antes del día 1 de noviembre","Antes del día 1 de octubre del año anterior al que se refiera"], c:3, e:"Art. 37.2 Ley 47/2003."},
   {p:"Corresponde elevar al acuerdo del Gobierno el anteproyecto de Ley de Presupuestos Generales del Estado al:", o:["Ministro de Hacienda","Presidente del Gobierno","Ministro de Economía","Secretario de Estado de Presupuestos"], c:0, e:"Art. 36.3 Ley 47/2003."},
   {p:"El Fondo de Contingencia de ejecución presupuestaria se dota por importe del:", o:["1 % del total de gastos del Estado","2 % del total de gastos para operaciones no financieras","5 % del límite de gasto financiero","3 % de los ingresos tributarios"], c:1, e:"Art. 50 Ley 47/2003."},
-  {p:"En la gestión del presupuesto de gastos, ¿qué fase sigue inmediatamente al compromiso de gasto?", o:["Aprobación del gasto","Propuesta de pago","Reconocimiento de la obligación","Pago material"], c:2, e:"Art. 73 Ley 47/2003: aprobación del gasto, compromiso, reconocimiento de la obligación y propuesta de pago."}
+  {p:"En la gestión del presupuesto de gastos, ¿qué fase sigue inmediatamente al compromiso de gasto?", o:["Aprobación del gasto","Propuesta de pago","Reconocimiento de la obligación","Pago material"], c:2, e:"Art. 73.1 Ley 47/2003: aprobación del gasto, compromiso, reconocimiento de la obligación, ordenación del pago y pago material."}
 ];
 
 TEMAS["Tema 16 · Igualdad, violencia de género, LGTBI, discapacidad y dependencia"] = [

@@ -63,6 +63,7 @@ button:disabled{cursor:default}
 </style></head><body>
 <main id="app"></main>
 <script src="preguntas.js"></script>
+<script src="preguntas_c1.js"></script>
 <script>
 {
 const app=document.getElementById('app');
@@ -76,10 +77,20 @@ const FRASE_OK=["¡Eso es! ¡Ya hueles a plaza fija!","¡Toma ya! El BOE te tien
 const FRASE_KO=["¡No pasa nada! De los fallos se aprende.","Uy, casi... ¡la próxima es tuya!","Apúntatela, que esta cae en el examen."];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-let S={xp:0,tests:0,logros:{},mejor:{},fallos:{}};
-try{S=Object.assign(S,JSON.parse(localStorage.getItem('c2comic')||'{}'))}catch(e){}
-S.fallos=S.fallos||{};
-const guardar=()=>{try{localStorage.setItem('c2comic',JSON.stringify(S))}catch(e){}};
+const TEMAS_C2=TEMAS;
+let CUERPO=null;try{CUERPO=localStorage.getItem('cuerpo')}catch(e){}
+const claveS=()=>CUERPO==='C1'?'c1comic':'c2comic';
+let S;
+function cargar(){S={xp:0,tests:0,logros:{},mejor:{},fallos:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem(claveS())||'{}'))}catch(e){}S.fallos=S.fallos||{};TEMAS=CUERPO==='C1'?TEMAS_C1:TEMAS_C2}
+const guardar=()=>{try{localStorage.setItem(claveS(),JSON.stringify(S))}catch(e){}};
+function elegirCuerpo(){
+ app.innerHTML=`<h1 class="t" style="margin-top:10px">¿QUÉ OPOSICIÓN PREPARAS?</h1>
+ <div class="panel hero">${mascota('happy')}<div class="bub">Elige tu cuerpo. Puedes cambiarlo cuando quieras desde el inicio.</div></div>
+ <button class="go" data-c="C2">C2 · AUXILIAR ADMINISTRATIVO</button>
+ <button class="go b" data-c="C1">C1 · ADMINISTRATIVO</button>
+ <p style="font-weight:700;text-align:center">Administración General del Estado · Convocatoria BOE 22-12-2025</p>`;
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{CUERPO=b.dataset.c;try{localStorage.setItem('cuerpo',CUERPO)}catch(e){}cargar();tono(660,0,.1,'square',.06);inicio();scrollTo(0,0)});
+}
 let sonido=true,ctx=null;
 function tono(f,t,d,tipo='triangle',v=.18,f2){
  if(!sonido)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
@@ -122,7 +133,7 @@ function bindSonido(){const b=document.getElementById('snd');if(b)b.onclick=()=>
 function inicio(){
  const nv=nivel(),xpNv=S.xp%150,temas=Object.keys(TEMAS);
  const nf=t=>TEMAS[t].filter(q=>S.fallos[q.p]).length;
- app.innerHTML=`<div class="top"><span class="cap">Episodio 1</span>${btnSonido()}</div>
+ app.innerHTML=`<div class="top"><button class="snd" id="cuerpo">${CUERPO==="C1"?"C1 · Administrativo":"C2 · Auxiliar"} ⇄</button>${btnSonido()}</div>
  <h1 class="t">¡OPOSITA, PATRI!</h1>
  <div class="panel hero">${mascota('happy')}<div class="bub">¡Hola! Soy <b>Sellito</b>. Cada acierto te da puntos y medallas. ¿Vamos a por la plaza?</div></div>
  <div class="panel"><span class="cap">Tu ficha</span>
@@ -130,30 +141,34 @@ function inicio(){
   <div class="bar"><i style="width:${nv==NIVELES.length-1?100:xpNv/1.5}%"></i></div>
   <div class="stats"><span class="chip y">⚡ ${S.xp} puntos</span><span class="chip">📝 ${S.tests} tests</span></div></div>
  <div class="panel" style="background:var(--y)"><b>⭐ = cae mucho en examen.</b> Siempre salen en tus partidas, y las que falles vuelven hasta que las aciertes.</div>
- <a class="fichas-go" href="fichas.html">📒 FICHAS DE REPASO</a>
+ ${CUERPO==="C2"?'<a class="fichas-go" href="fichas.html">📒 FICHAS DE REPASO</a>':''}
  <div class="panel"><span class="cap">🎲 Simulacro de examen</span><p style="margin:4px 0">Preguntas mezcladas, como el día del examen.</p>
-  <button class="go" data-t="SIM" data-m="I30,P30,II50">EXAMEN REAL · 110 PREGUNTAS</button>
+  ${CUERPO==="C1"?`<button class="go" data-t="SIM" data-m="A40,VI30,S20">EXAMEN REAL · 70 + SUPUESTO</button>
+  <button class="go b" data-t="SIM" data-m="A40,VI30">PRIMERA PARTE · 70</button>
+  <button class="go b" data-t="SIM" data-m="S20">SUPUESTO PRÁCTICO · 20</button>`:`<button class="go" data-t="SIM" data-m="I30,P30,II50">EXAMEN REAL · 110 PREGUNTAS</button>
   <button class="go b" data-t="SIM" data-m="I30,P30">PRIMERA PARTE · 60</button>
   <button class="go b" data-t="SIM" data-m="II50">SEGUNDA PARTE · 50</button>
-  <button class="go b" data-t="SIM" data-m="P20">PSICOTÉCNICOS · 20</button></div>
- ${[['Bloque I · Organización pública',t=>grupo(t)==='I'],['Psicotécnicos',t=>grupo(t)==='P'],['Bloque II · Actividad administrativa y ofimática',t=>grupo(t)==='II']].map(([bt,fn])=>{const ts=temas.filter(fn);if(!ts.length)return '';return `<h2 class="t" style="font-size:28px;margin:22px 0 4px">${bt}</h2>`+ts.map(t=>{const k=temas.indexOf(t);return `<details class="panel tema"><summary><b>${t.replace(/^(Bloque II|Psicotécnicos) · /,'')}</b><div class="stats" style="margin:6px 0 0"><span class="chip y">⭐ ${TEMAS[t].filter(q=>q.f).length}</span><span class="chip">${TEMAS[t].length} preguntas</span>${S.mejor[t]?`<span class="chip r">🏆 ${S.mejor[t]}</span>`:''}${nf(t)?`<span class="chip r">🔁 ${nf(t)}</span>`:''}</div></summary>
-  <button class="go" data-t="${k}" data-m="10">¡A JUGAR! · 10 PREGUNTAS</button>
+  <button class="go b" data-t="SIM" data-m="P20">PSICOTÉCNICOS · 20</button>`}</div>
+ ${secciones().map(([bt,fn])=>{const ts=temas.filter(fn);if(!ts.length)return '';return `<h2 class="t" style="font-size:28px;margin:22px 0 4px">${bt}</h2>`+ts.map(t=>{const k=temas.indexOf(t);return `<details class="panel tema"><summary><b>${t.replace(/^(Bloque [IV]+|Psicotécnicos|Supuesto práctico) · /,'')}</b><div class="stats" style="margin:6px 0 0"><span class="chip y">⭐ ${TEMAS[t].filter(q=>q.f).length}</span><span class="chip">${TEMAS[t].length} preguntas</span>${S.mejor[t]?`<span class="chip r">🏆 ${S.mejor[t]}</span>`:''}${nf(t)?`<span class="chip r">🔁 ${nf(t)}</span>`:''}</div></summary>
+  ${grupo(t)==='S'?`<button class="go" data-t="${k}" data-m="all">📄 HACER EL SUPUESTO · ${TEMAS[t].length}</button>`:`<button class="go" data-t="${k}" data-m="10">¡A JUGAR! · 10 PREGUNTAS</button>
   <button class="go b" data-t="${k}" data-m="star">⭐ SOLO LAS QUE MÁS CAEN</button>
-  <button class="go b" data-t="${k}" data-m="all">JEFE FINAL · LAS ${TEMAS[t].length}</button></details>`}).join('')}).join('')}
+  <button class="go b" data-t="${k}" data-m="all">JEFE FINAL · LAS ${TEMAS[t].length}</button>`}</details>`}).join('')}).join('')}
  <div class="panel"><span class="cap">Vitrina de medallas</span><div class="medals">
   ${LOGROS.map(l=>`<div class="medal ${S.logros[l.id]?'':'off'}"><div style="font-size:34px">${l.i}</div>${l.n}</div>`).join('')}</div></div>`;
- bindSonido();
+ bindSonido();document.getElementById('cuerpo').onclick=elegirCuerpo;
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>empezar(b.dataset.t==='SIM'?'SIM:'+b.dataset.m:temas[b.dataset.t],b.dataset.m));
 }
 let qs=[],i=0,ac=0,fa=0,racha=0,maxR=0,xpT=0,temaA,modoA;
 const mezclar=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-const grupo=k=>k.startsWith('Psico')?'P':k.startsWith('Bloque II')?'II':'I';
+const grupo=k=>CUERPO==='C1'?(k.startsWith('Supuesto')?'S':k.startsWith('Bloque VI')?'VI':'A'):(k.startsWith('Psico')?'P':k.startsWith('Bloque II')?'II':'I');
+const secciones=()=>CUERPO==='C1'?[['Bloque I · Organización del Estado','Bloque I ·'],['Bloque II · Oficinas públicas','Bloque II ·'],['Bloque III · Derecho administrativo','Bloque III ·'],['Bloque IV · Gestión de personal','Bloque IV ·'],['Bloque V · Gestión financiera','Bloque V ·'],['Bloque VI · Informática y ofimática','Bloque VI ·'],['Supuestos prácticos','Supuesto']].map(([n,p])=>[n,t=>t.startsWith(p)]):[['Bloque I · Organización pública',t=>grupo(t)==='I'],['Psicotécnicos',t=>grupo(t)==='P'],['Bloque II · Actividad administrativa y ofimática',t=>grupo(t)==='II']];
 function elegir(T,n){const est=mezclar(T.filter(q=>q.f)).slice(0,Math.round(n/2)),fal=mezclar(T.filter(q=>!est.includes(q)&&S.fallos[q.p])).slice(0,Math.round(n/4));
  const resto=mezclar(T.filter(q=>!est.includes(q)&&!fal.includes(q)));return mezclar([...est,...fal,...resto].slice(0,n))}
 function empezar(t,m){temaA=t;modoA=m;const sim=t.startsWith('SIM'),T=sim?[]:TEMAS[t];
- if(sim){qs=[];m.split(',').forEach(g=>{const G=g.match(/[A-Z]+/)[0],n=+g.match(/\d+/)[0];qs.push(...elegir(Object.keys(TEMAS).filter(k=>grupo(k)===G).flatMap(k=>TEMAS[k]),n))})}
+ if(sim){qs=[];m.split(',').forEach(g=>{const G=g.match(/[A-Z]+/)[0],n=+g.match(/\d+/)[0];if(G==='S'){const ss=Object.keys(TEMAS).filter(k=>grupo(k)==='S');if(ss.length)qs.push(...TEMAS[pick(ss)].slice(0,n));return}qs.push(...elegir(Object.keys(TEMAS).filter(k=>grupo(k)===G).flatMap(k=>TEMAS[k]),n))})}
  else 
- if(m==='star')qs=mezclar(T.filter(q=>q.f));
+ if(grupo(t)==='S')qs=T.slice();
+ else if(m==='star')qs=mezclar(T.filter(q=>q.f));
  else if(m==='all')qs=mezclar(T);
  else{const est=mezclar(T.filter(q=>q.f)).slice(0,6),fal=mezclar(T.filter(q=>!est.includes(q)&&S.fallos[q.p]));
   const resto=mezclar(T.filter(q=>!est.includes(q)&&!fal.includes(q)));qs=mezclar([...est,...fal,...resto].slice(0,10))}
@@ -162,7 +177,7 @@ function mostrar(){
  const q=qs[i];
  app.innerHTML=`<div class="top"><span class="cap">Viñeta ${i+1} de ${qs.length}</span><span class="chip r">🔥 Racha ${racha}</span><span class="chip y">⚡ +${xpT}</span></div>
  <div class="bar"><i style="width:${i/qs.length*100}%"></i></div>
- <div class="panel">${q.f?'<span class="cap">⭐ ¡CAE MUCHO!</span> ':''}${q.x?`<span class="cap" style="background:#bfe0ff">📜 ${q.x}</span> `:''}${S.fallos[q.p]?'<span class="cap" style="background:#ffc9c6">🔁 La fallaste</span>':''}${q.t?`<pre class="tab">${esc(q.t)}</pre>`:''}<h2>${esc(q.p)}</h2>
+ ${q.k&&typeof CASOS_C1!=="undefined"&&CASOS_C1[q.k]?`<details class="panel caso" ${i%5==0?"open":""}><summary><b>📄 Caso práctico (toca para ver)</b></summary><div style="margin-top:8px">${esc(CASOS_C1[q.k]).replace(/\n/g,"<br>")}</div></details>`:""}<div class="panel">${q.f?'<span class="cap">⭐ ¡CAE MUCHO!</span> ':''}${q.x?`<span class="cap" style="background:#bfe0ff">📜 ${q.x}</span> `:''}${S.fallos[q.p]?'<span class="cap" style="background:#ffc9c6">🔁 La fallaste</span>':''}${q.t?`<pre class="tab">${esc(q.t)}</pre>`:''}<h2>${esc(q.p)}</h2>
  ${q.o.map((o,k)=>`<button id="o${k}"><span class="letter">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}<div id="fb"></div></div>`;
  q.o.forEach((_,k)=>document.getElementById('o'+k).onclick=()=>responder(k));
 }
@@ -202,6 +217,6 @@ function fin(){
  document.getElementById('casa').onclick=inicio;
  scrollTo(0,0);
 }
-inicio();
+if(CUERPO==='C1'||CUERPO==='C2'){cargar();inicio()}else elegirCuerpo();
 }
 </script></body></html>

@@ -6,8 +6,8 @@ android {
         applicationId 'es.patri.testc2'
         minSdk 24
         targetSdk 34
-        versionCode 7
-        versionName '1.2-fichas'
+        versionCode 8
+        versionName '2.0-C1-y-C2'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

@@ -50,7 +50,7 @@ FICHAS.push(
   clave:["**RECURSO:** las instituciones atacan la ley.","**CUESTIÓN:** el juez pregunta.","**AMPARO:** el ciudadano pide protección."], extra:"El TC: 12 magistrados por 9 años (4 Congreso, 4 Senado, 2 Gobierno, 2 CGPJ)."},
  {id:"t2-regente-tutor", tema:"Tema 2 · Tribunal Constitucional, reforma y Corona", tit:"¿Regente o tutor del Rey?", sub:"Uno **ejerce la Corona**; el otro **cuida del Rey menor**", refs:"Arts. 59-60 CE",
   bloques:[
-   {c:"c", nombre:"Regencia", art:"Art. 59", icono:"corona", quien:"Como un rey suplente", tx:"Rey menor: el **padre o la madre** del Rey y, en su defecto, el pariente **de mayor edad** más próximo a suceder.", nota:"Sin nadie: la nombran las **Cortes** (una, tres o cinco personas)."},
+   {c:"c", nombre:"Regencia", art:"Art. 59", icono:"corona", quien:"Como un rey suplente", tx:"Rey menor: el **padre o la madre** del Rey y, en su defecto, el pariente **mayor de edad** más próximo a suceder.", nota:"Sin nadie: la nombran las **Cortes** (una, tres o cinco personas)."},
    {c:"p", nombre:"Tutela", art:"Art. 60", icono:"paraguas", quien:"Como quien cuida al niño", tx:"Quien designe el **testamento del Rey difunto**, si es mayor de edad y **español de nacimiento**.", nota:"Si no: padre o madre **mientras permanezcan viudos**; si no, las Cortes."}],
   clave:["**REGENTE:** reina en nombre del Rey.","**TUTOR:** primero, el del testamento."], extra:"Regente y tutor no pueden acumularse, salvo en el padre, la madre o ascendientes directos del Rey."},
 
@@ -296,7 +296,7 @@ FICHAS.push(
    {c:"c", nombre:"Corrientes", art:"Caps. 1-4", icono:"papelera", quien:"Como gastos de usar y tirar", tx:"**Gastos de personal** (1), bienes y servicios (2), gastos financieros (3) y **transferencias corrientes** (4).", nota:"Fondo de contingencia: capítulo 5."},
    {c:"p", nombre:"De capital", art:"Caps. 6-7", icono:"edificio", quien:"Como un edificio que queda", tx:"**Inversiones reales** (6) y **transferencias de capital** (7).", nota:"Ej. típico de examen: inversiones reales = capital."},
    {c:"y", nombre:"Financieras", art:"Caps. 8-9", icono:"cadena", quien:"Como una cadena de deudas", tx:"**Activos financieros** (8) y **pasivos financieros** (9).", nota:"Corrientes + capital = operaciones no financieras."}],
-  clave:["**CORRIENTES:** 1-4, se consumen en el año.","**CAPITAL:** 6-7, inversiones que quedan.","**FINANCIERAS:** 8-9."], extra:"Fondo de contingencia: 2 % del gasto no financiero (art. 50). Fases del gasto: aprobación, compromiso, reconocimiento de la obligación y propuesta de pago (art. 73)."},
+  clave:["**CORRIENTES:** 1-4, se consumen en el año.","**CAPITAL:** 6-7, inversiones que quedan.","**FINANCIERAS:** 8-9."], extra:"Fondo de contingencia: 2 % del gasto no financiero (art. 50). Fases del gasto: aprobación, compromiso, reconocimiento de la obligación, ordenación del pago y pago material (art. 73.1)."},
 
  {id:"t16-discriminacion-acoso", tema:"Tema 16 · Igualdad, violencia de género, LGTBI, discapacidad y dependencia", tit:"¿Discriminación directa o indirecta?", sub:"Directa: trato peor **por el sexo**. Indirecta: norma **aparentemente neutra**", refs:"Arts. 6-7 y 12 · LO 3/2007",
   bloques:[
