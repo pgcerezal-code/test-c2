@@ -57,6 +57,21 @@ mark{background:var(--yed);color:inherit;border-radius:6px;padding:0 3px}
 .filtro{max-width:440px;margin:10px auto 0;padding:0 14px;display:flex;gap:8px;align-items:center;color:light-dark(#1d1d22,#f3f1f7)}
 .filtro select{flex:1;font:600 16px 'Baloo 2','Fira Sans',sans-serif;min-height:44px;border:2px solid #1d1d22;border-radius:12px;padding:4px 8px;background:#fff;color:#1d1d22}
 .tema-et{max-width:420px;margin:24px auto -10px;padding:0 6px;font:600 15px 'Baloo 2','Fira Sans',sans-serif;color:var(--soft)}
+.pz-list{position:relative;margin:14px 0 4px;padding-left:22px}
+.pz-list:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:4px;border-radius:4px;background:repeating-linear-gradient(#1d1d22 0 8px,transparent 8px 14px);opacity:.25}
+.pz{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center;border-radius:16px;padding:10px 12px;margin:10px 0}
+.pz svg{width:72px;height:72px}
+.pz .num{position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;font:800 15px 'Baloo 2','Fira Sans',sans-serif;color:#1d1d22}
+.pz h3{margin:0;font:800 19px/1.1 'Baloo 2','Fira Sans',sans-serif;text-transform:uppercase}
+.pz .a{font-size:15px;opacity:.8}
+.pz .pl{display:inline-block;margin:4px 0 2px;font:800 24px/1.1 'Baloo 2','Fira Sans',sans-serif;border-radius:10px;padding:2px 10px;background:#fff}
+.pz .n{font-size:16px;line-height:1.25}
+.pz.k0{background:var(--cy)}.pz.k0 .num{background:var(--cyd)}
+.pz.k1{background:var(--pk)}.pz.k1 .num{background:var(--pkd)}
+.pz.k2{background:var(--ye)}.pz.k2 .num{background:var(--yed)}
+.pz.k3{background:#e9dff9}.pz.k3 .num{background:#c6b0ee}
+.pz.k4{background:#d9f3df}.pz.k4 .num{background:#9edcae}
+.truco-t{font:800 15px 'Baloo 2','Fira Sans',sans-serif;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
 .spark{position:absolute;width:26px;height:26px}
 @media(max-width:400px){.tit h2{font-size:29px}.bc{grid-template-columns:92px minmax(0,1fr)}.bc svg{width:92px;height:92px}.bh b{font-size:23px}}
 </style></head><body>
@@ -132,7 +147,16 @@ const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<mark>$1</mark>');
 // Fichas: datos (lo que rellenarán los agentes). Texto con **resaltado**.
 /*DATOS*/
 
-function ficha(f){
+function fichaPlazos(f){
+ return `<article class="ficha" id="${f.id}">${spark('left:10px','top:14px',-20)}${spark('right:10px','top:14px',20)}
+ <div class="tit"><h2>${esc(f.tit)}</h2></div>
+ <p class="sub">${md(f.sub||'')}</p>
+ <div class="pz-list">${f.items.map((it,k)=>`<section class="pz k${k%5}"><span class="num">${k+1}</span><div>${icono(it.icono)}</div><div><h3>${esc(it.t)} <span class="a">· ${esc(it.art)}</span></h3><span class="pl">${esc(it.plazo)}</span><div class="n">${md(it.nota||'')}</div></div></section>`).join('')}</div>
+ <div class="clave">${ICON.bombilla}<div><div class="truco-t">Truco para recordarlo</div>${f.truco.map(md).join('<br>')}</div></div>
+ ${f.extra?`<p class="extra">${md(f.extra)}</p>`:''}
+ <div class="marca"><i role="img" aria-label="Cátedra Capital"></i><span>Oposiciones C1 y C2<br>catedracapital.es</span></div>
+ </article>`}
+function ficha(f){if(f.tipo==='plazos')return fichaPlazos(f);
  return `<article class="ficha" id="${f.id}">${spark('left:10px','top:14px',-20)}${spark('right:10px','top:14px',20)}
  <div class="tit"><h2>${esc(f.tit)}</h2></div>
  <p class="sub">${md(f.sub).replace(/<mark>/g,'<u>').replace(/<\/mark>/g,'</u>')}</p>
@@ -153,10 +177,11 @@ const sel=document.getElementById('sel');
 function cuerpo(c){CU=c;const F=BANCO[CU],temas=[...new Set(F.map(f=>f.tema))];
  document.getElementById('h1').textContent='Fichas de repaso · '+CU;
  document.querySelectorAll('.cuerpos button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.c===CU);b.disabled=!BANCO[b.dataset.c].length});
- sel.innerHTML='<option value="">Todos los temas ('+F.length+' fichas)</option>'+temas.map(t=>`<option>${esc(t)}</option>`).join('');
- try{const g=localStorage.getItem('fichas_tema_'+CU);if(g&&temas.includes(g))sel.value=g}catch(e){}
+ const np=F.filter(f=>f.tipo==='plazos').length;
+ sel.innerHTML='<option value="">Todos los temas ('+F.length+' fichas)</option>'+(np?'<option value="__plazos">⏱ Plazos clave ('+np+' fichas)</option>':'')+temas.map(t=>`<option>${esc(t)}</option>`).join('');
+ try{const g=localStorage.getItem('fichas_tema_'+CU);if(g&&(temas.includes(g)||g==='__plazos'))sel.value=g}catch(e){}
  pintar()}
-function pintar(){const F=BANCO[CU],t=sel.value,fs=t?F.filter(f=>f.tema===t):F;
+function pintar(){const F=BANCO[CU],t=sel.value,fs=t==='__plazos'?F.filter(f=>f.tipo==='plazos'):t?F.filter(f=>f.tema===t):F;
  document.getElementById('fichas').innerHTML=fs.map(f=>`<p class="tema-et">${esc(f.tema)}</p>`+ficha(f)).join('');
  document.getElementById('nav').innerHTML=fs.map(f=>`<a href="#${f.id}">${esc(f.tit)}</a>`).join('');
  try{localStorage.setItem('fichas_tema_'+CU,t);localStorage.setItem('cuerpo',CU)}catch(e){}}
