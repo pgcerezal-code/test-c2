@@ -6,8 +6,8 @@ android {
         applicationId 'es.patri.testc2'
         minSdk 24
         targetSdk 34
-        versionCode 12
-        versionName '3.2-el-truco'
+        versionCode 13
+        versionName '3.3-truco-mnemotecnia'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

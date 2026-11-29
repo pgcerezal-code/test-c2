@@ -88,6 +88,17 @@ mark{background:var(--yed);color:inherit;border-radius:6px;padding:0 3px}
 .col .ej{background:#fff;border-radius:10px;padding:6px 8px;font-size:14px;line-height:1.25}
 .ojo{display:flex;gap:8px;align-items:flex-start;background:#ffe3e3;border-radius:16px;padding:10px 12px;margin-top:12px;font-size:16px;line-height:1.3}
 .ojo svg{flex:none;width:44px;height:44px}
+.frase{position:relative;background:#fff;border:3px solid #1d1d22;border-radius:26px;padding:14px 16px;margin:14px 6px 6px;font:800 26px/1.2 'Baloo 2','Fira Sans',sans-serif;text-align:center}
+.frase:after{content:"";position:absolute;left:46px;bottom:-16px;border:9px solid transparent;border-top:12px solid #1d1d22}
+.frase u{text-decoration:none;font-size:1.25em;padding:0 2px;border-radius:6px}
+.frase u.k0{background:var(--cyd)}.frase u.k1{background:var(--pkd)}.frase u.k2{background:var(--yed)}.frase u.k3{background:#c6b0ee}.frase u.k4{background:#9edcae}
+.escena{font-size:16px;text-align:center;margin:18px 10px 6px;font-style:italic}
+.mn{display:grid;grid-template-columns:46px 60px minmax(0,1fr);gap:8px;align-items:center;border-radius:14px;padding:6px 10px;margin:8px 0}
+.mn .le{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 24px 'Baloo 2','Fira Sans',sans-serif;background:#fff;border:3px solid #1d1d22}
+.mn svg{width:60px;height:60px}
+.mn b{display:block;font:800 18px/1.15 'Baloo 2','Fira Sans',sans-serif}
+.mn span{font-size:15px;line-height:1.2}
+.mn.k0{background:var(--cy)}.mn.k1{background:var(--pk)}.mn.k2{background:var(--ye)}.mn.k3{background:#e9dff9}.mn.k4{background:#d9f3df}
 .truco-t{font:800 15px 'Baloo 2','Fira Sans',sans-serif;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
 .spark{position:absolute;width:26px;height:26px}
 @media(max-width:400px){.tit h2{font-size:29px}.bc{grid-template-columns:92px minmax(0,1fr)}.bc svg{width:92px;height:92px}.bh b{font-size:23px}}
@@ -184,7 +195,19 @@ function fichaVS(f){
  <div class="ojo">${AVISO}<div><div class="truco-t">Ojo con esto</div>${f.ojo.map(md).join('<br>')}</div></div>
  <div class="marca"><i role="img" aria-label="Cátedra Capital"></i><span>Oposiciones C1 y C2<br>catedracapital.es</span></div>
  </article>`}
-function ficha(f){if(f.tipo==='vs')return fichaVS(f);if(f.tipo==='plazos')return fichaPlazos(f);
+function fraseHTML(s){let k=0;return esc(s).split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?w:`<u class="k${(k++)%5}">${w[0]}</u>${w.slice(1)}`).join('')}
+function fichaMn(f){
+ return `<article class="ficha" id="${f.id}">${spark('left:10px','top:14px',-20)}${spark('right:10px','top:14px',20)}
+ <div class="tit"><h2>${esc(f.tit)}</h2></div>
+ <span class="refs">${esc(f.ley)}</span>
+ <div class="frase">${fraseHTML(f.frase)}</div>
+ <p class="escena">${md(f.personaje||'')}</p>
+ ${f.items.map((it,k)=>`<section class="mn k${k%5}"><span class="le">${esc(it.letra)}</span>${icono(it.icono)}<div><b>${esc(it.txt)}</b><span>${md(it.nota||'')}</span></div></section>`).join('')}
+ <div class="clave">${ICON.bombilla}<div><div class="truco-t">Truco para recordarlo</div>${f.truco.map(md).join('<br>')}</div></div>
+ ${f.ojo&&f.ojo.length?`<div class="ojo">${AVISO}<div><div class="truco-t">Ojo con esto</div>${f.ojo.map(md).join('<br>')}</div></div>`:''}
+ <div class="marca"><i role="img" aria-label="Cátedra Capital"></i><span>Oposiciones C1 y C2<br>catedracapital.es</span></div>
+ </article>`}
+function ficha(f){if(f.tipo==='mn')return fichaMn(f);if(f.tipo==='vs')return fichaVS(f);if(f.tipo==='plazos')return fichaPlazos(f);
  return `<article class="ficha" id="${f.id}">${spark('left:10px','top:14px',-20)}${spark('right:10px','top:14px',20)}
  <div class="tit"><h2>${esc(f.tit)}</h2></div>
  <p class="sub">${md(f.sub).replace(/<mark>/g,'<u>').replace(/<\/mark>/g,'</u>')}</p>
@@ -205,11 +228,11 @@ const sel=document.getElementById('sel');
 function cuerpo(c){CU=c;const F=BANCO[CU],temas=[...new Set(F.map(f=>f.tema))];
  document.getElementById('h1').textContent='Fichas de repaso · '+CU;
  document.querySelectorAll('.cuerpos button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.c===CU);b.disabled=!BANCO[b.dataset.c].length});
- const np=F.filter(f=>f.tipo==='plazos').length,nv=F.filter(f=>f.tipo==='vs').length;
- sel.innerHTML='<option value="">Todos los temas ('+F.length+' fichas)</option>'+(np?'<option value="__plazos">⏱ Plazos clave ('+np+' fichas)</option>':'')+(nv?'<option value="__vs">💡 El truco Cátedra ('+nv+' fichas)</option>':'')+temas.map(t=>`<option>${esc(t)}</option>`).join('');
- try{const g=localStorage.getItem('fichas_tema_'+CU);if(g&&(temas.includes(g)||g==='__plazos'||g==='__vs'))sel.value=g}catch(e){}
+ const np=F.filter(f=>f.tipo==='plazos').length,nv=F.filter(f=>f.tipo==='vs').length,nm=F.filter(f=>f.tipo==='mn').length;
+ sel.innerHTML='<option value="">Todos los temas ('+F.length+' fichas)</option>'+(np?'<option value="__plazos">⏱ Plazos clave ('+np+' fichas)</option>':'')+(nv?'<option value="__vs">💡 El truco Cátedra ('+nv+' fichas)</option>':'')+(nm?'<option value="__mn">🧠 Mnemotecnia Cátedra ('+nm+' fichas)</option>':'')+temas.map(t=>`<option>${esc(t)}</option>`).join('');
+ try{const g=localStorage.getItem('fichas_tema_'+CU);if(g&&(temas.includes(g)||g==='__plazos'||g==='__vs'||g==='__mn'))sel.value=g}catch(e){}
  pintar()}
-function pintar(){const F=BANCO[CU],t=sel.value,fs=t==='__vs'?F.filter(f=>f.tipo==='vs'):t==='__plazos'?F.filter(f=>f.tipo==='plazos'):t?F.filter(f=>f.tema===t):F;
+function pintar(){const F=BANCO[CU],t=sel.value,fs=t==='__mn'?F.filter(f=>f.tipo==='mn'):t==='__vs'?F.filter(f=>f.tipo==='vs'):t==='__plazos'?F.filter(f=>f.tipo==='plazos'):t?F.filter(f=>f.tema===t):F;
  document.getElementById('fichas').innerHTML=fs.map(f=>`<p class="tema-et">${esc(f.tema)}</p>`+ficha(f)).join('');
  document.getElementById('nav').innerHTML=fs.map(f=>`<a href="#${f.id}">${esc(f.tit)}</a>`).join('');
  try{localStorage.setItem('fichas_tema_'+CU,t);localStorage.setItem('cuerpo',CU)}catch(e){}}
