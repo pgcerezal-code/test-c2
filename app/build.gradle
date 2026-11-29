@@ -14,8 +14,8 @@ android {
         applicationId 'es.patri.testc2'
         minSdk 24
         targetSdk 34
-        versionCode 14
-        versionName '3.4-firma-fija'
+        versionCode 15
+        versionName '3.5-trucos-todo-temario'
     }
     buildTypes {
         debug { signingConfig signingConfigs.fija }
