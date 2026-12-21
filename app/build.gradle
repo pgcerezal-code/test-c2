@@ -14,8 +14,8 @@ android {
         applicationId 'es.patri.testc2'
         minSdk 24
         targetSdk 34
-        versionCode 16
-        versionName '3.6-mapas-mentales'
+        versionCode 17
+        versionName '3.7-ley-capitulos'
     }
     buildTypes {
         debug { signingConfig signingConfigs.fija }
