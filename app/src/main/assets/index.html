@@ -56,6 +56,7 @@ button:disabled{cursor:default}
 .tema summary{cursor:pointer;list-style:none}.tema summary::-webkit-details-marker{display:none}.tema summary b:after{content:' ▾'}.tema[open] summary b:after{content:' ▴'}
 .tab{background:#f3f6ff;border:3px solid var(--ink);border-radius:6px;padding:10px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre;margin:6px 0 8px}
 .marca-cc{display:flex;align-items:center;gap:10px;background:#13203a;border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:6px 12px;margin:10px 0 6px;color:#e6c46e}.marca-cc img{width:64px;height:auto;border-radius:4px}.marca-cc span{font-family:Bangers,"Fira Sans",Impact,sans-serif;font-size:22px;letter-spacing:1px;line-height:1}.marca-cc small{display:block;font-family:"Fira Sans",sans-serif;font-size:12px;letter-spacing:0;color:#fff;margin-top:3px}
+.es{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:#13203a;font-style:normal;font-size:.85em;vertical-align:middle;margin-right:2px}
 .mat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.mt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-decoration:none;color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:9px 10px;min-height:96px}.mt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}.mt i{font-style:normal;font-size:26px;line-height:1}.mt b{font-family:Bangers,"Fira Sans",Impact,sans-serif;font-weight:normal;font-size:19px;letter-spacing:.5px;line-height:1.05;margin-top:4px}.mt small{font-size:13px;line-height:1.2}
 .fichas-go{display:block;text-align:center;text-decoration:none;font-family:Bangers,"Fira Sans",Impact,sans-serif;font-size:24px;letter-spacing:1px;color:var(--ink);background:var(--y);border:3px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);padding:12px;margin:14px 0;min-height:52px}
 .snd{width:auto;display:inline-block;min-height:44px;margin:0;padding:6px 12px;font-size:15px}
@@ -143,7 +144,7 @@ function inicio(){
   <div class="t" style="font-size:26px">Nivel ${nv+1}: ${NIVELES[nv]}</div>
   <div class="bar"><i style="width:${nv==NIVELES.length-1?100:xpNv/1.5}%"></i></div>
   <div class="stats"><span class="chip y">⚡ ${S.xp} puntos</span><span class="chip">📝 ${S.tests} tests</span></div></div>
- <div class="panel" style="background:var(--y)"><b>⭐ = cae mucho en examen.</b> Siempre salen en tus partidas, y las que falles vuelven hasta que las aciertes.</div>
+ <div class="panel" style="background:var(--y)"><b><i class="es" aria-hidden="true">⭐</i> = cae mucho en examen.</b> Siempre salen en tus partidas, y las que falles vuelven hasta que las aciertes.</div>
  <div class="panel"><span class="cap">📚 Material de estudio</span>
   <div class="mat">
    <a class="mt" href="fichas.html#ab" style="background:#ffe27a"><i>📒</i><b>¿A O B?</b><small>Lo que más se confunde</small></a>
@@ -188,7 +189,7 @@ function mostrar(){
  const q=qs[i];
  app.innerHTML=`<div class="top"><span class="cap">Viñeta ${i+1} de ${qs.length}</span><span class="chip r">🔥 Racha ${racha}</span><span class="chip y">⚡ +${xpT}</span></div>
  <div class="bar"><i style="width:${i/qs.length*100}%"></i></div>
- ${q.k&&typeof CASOS_C1!=="undefined"&&CASOS_C1[q.k]?`<details class="panel caso" ${i%5==0?"open":""}><summary><b>📄 Caso práctico (toca para ver)</b></summary><div style="margin-top:8px">${esc(CASOS_C1[q.k]).replace(/\n/g,"<br>")}</div></details>`:""}<div class="panel">${q.f?'<span class="cap">⭐ ¡CAE MUCHO!</span> ':''}${q.x?`<span class="cap" style="background:#bfe0ff">📜 ${q.x}</span> `:''}${S.fallos[q.p]?'<span class="cap" style="background:#ffc9c6">🔁 La fallaste</span>':''}${q.t?`<pre class="tab">${esc(q.t)}</pre>`:''}<h2>${esc(q.p)}</h2>
+ ${q.k&&typeof CASOS_C1!=="undefined"&&CASOS_C1[q.k]?`<details class="panel caso" ${i%5==0?"open":""}><summary><b>📄 Caso práctico (toca para ver)</b></summary><div style="margin-top:8px">${esc(CASOS_C1[q.k]).replace(/\n/g,"<br>")}</div></details>`:""}<div class="panel">${q.f?'<span class="cap"><i class=\"es\" aria-hidden=\"true\">⭐</i> ¡CAE MUCHO!</span> ':''}${q.x?`<span class="cap" style="background:#bfe0ff">📜 ${q.x}</span> `:''}${S.fallos[q.p]?'<span class="cap" style="background:#ffc9c6">🔁 La fallaste</span>':''}${q.t?`<pre class="tab">${esc(q.t)}</pre>`:''}<h2>${esc(q.p)}</h2>
  ${q.o.map((o,k)=>`<button id="o${k}"><span class="letter">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}<div id="fb"></div></div>`;
  q.o.forEach((_,k)=>document.getElementById('o'+k).onclick=()=>responder(k));
 }
