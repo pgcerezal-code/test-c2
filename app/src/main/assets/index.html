@@ -55,6 +55,8 @@ button:disabled{cursor:default}
 @keyframes jump{50%{transform:translateY(-14px)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .tema summary{cursor:pointer;list-style:none}.tema summary::-webkit-details-marker{display:none}.tema summary b:after{content:' ▾'}.tema[open] summary b:after{content:' ▴'}
 .tab{background:#f3f6ff;border:3px solid var(--ink);border-radius:6px;padding:10px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre;margin:6px 0 8px}
+.marca-cc{display:flex;align-items:center;gap:10px;background:#13203a;border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:6px 12px;margin:10px 0 6px;color:#e6c46e}.marca-cc img{width:64px;height:auto;border-radius:4px}.marca-cc span{font-family:Bangers,"Fira Sans",Impact,sans-serif;font-size:22px;letter-spacing:1px;line-height:1}.marca-cc small{display:block;font-family:"Fira Sans",sans-serif;font-size:12px;letter-spacing:0;color:#fff;margin-top:3px}
+.mat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.mt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-decoration:none;color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:9px 10px;min-height:96px}.mt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}.mt i{font-style:normal;font-size:26px;line-height:1}.mt b{font-family:Bangers,"Fira Sans",Impact,sans-serif;font-weight:normal;font-size:19px;letter-spacing:.5px;line-height:1.05;margin-top:4px}.mt small{font-size:13px;line-height:1.2}
 .fichas-go{display:block;text-align:center;text-decoration:none;font-family:Bangers,"Fira Sans",Impact,sans-serif;font-size:24px;letter-spacing:1px;color:var(--ink);background:var(--y);border:3px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);padding:12px;margin:14px 0;min-height:52px}
 .snd{width:auto;display:inline-block;min-height:44px;margin:0;padding:6px 12px;font-size:15px}
 .big{font-size:56px;line-height:1;margin:8px 0}
@@ -84,7 +86,7 @@ let S;
 function cargar(){S={xp:0,tests:0,logros:{},mejor:{},fallos:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem(claveS())||'{}'))}catch(e){}S.fallos=S.fallos||{};TEMAS=CUERPO==='C1'?TEMAS_C1:TEMAS_C2}
 const guardar=()=>{try{localStorage.setItem(claveS(),JSON.stringify(S))}catch(e){}};
 function elegirCuerpo(){
- app.innerHTML=`<h1 class="t" style="margin-top:10px">¿QUÉ OPOSICIÓN PREPARAS?</h1>
+ app.innerHTML=`<div class="marca-cc"><img src="logo.jpg" alt=""><span>CÁTEDRA CAPITAL<small>Oposiciones C1 y C2 · León y online</small></span></div><h1 class="t" style="margin-top:10px">¿QUÉ OPOSICIÓN PREPARAS?</h1>
  <div class="panel hero">${mascota('happy')}<div class="bub">Elige tu cuerpo. Puedes cambiarlo cuando quieras desde el inicio.</div></div>
  <button class="go" data-c="C2">C2 · AUXILIAR ADMINISTRATIVO</button>
  <button class="go b" data-c="C1">C1 · ADMINISTRATIVO</button>
@@ -134,16 +136,23 @@ function inicio(){
  const nv=nivel(),xpNv=S.xp%150,temas=Object.keys(TEMAS);
  const nf=t=>TEMAS[t].filter(q=>S.fallos[q.p]).length;
  app.innerHTML=`<div class="top"><button class="snd" id="cuerpo">${CUERPO==="C1"?"C1 · Administrativo":"C2 · Auxiliar"} ⇄</button>${btnSonido()}</div>
- <h1 class="t">¡OPOSITA, PATRI!</h1>
+ <div class="marca-cc"><img src="logo.jpg" alt=""><span>CÁTEDRA CAPITAL<small>Oposiciones C1 y C2 · León y online</small></span></div>
+ <h1 class="t">¡A POR TU PLAZA!</h1>
  <div class="panel hero">${mascota('happy')}<div class="bub">¡Hola! Soy <b>Sellito</b>. Cada acierto te da puntos y medallas. ¿Vamos a por la plaza?</div></div>
  <div class="panel"><span class="cap">Tu ficha</span>
   <div class="t" style="font-size:26px">Nivel ${nv+1}: ${NIVELES[nv]}</div>
   <div class="bar"><i style="width:${nv==NIVELES.length-1?100:xpNv/1.5}%"></i></div>
   <div class="stats"><span class="chip y">⚡ ${S.xp} puntos</span><span class="chip">📝 ${S.tests} tests</span></div></div>
  <div class="panel" style="background:var(--y)"><b>⭐ = cae mucho en examen.</b> Siempre salen en tus partidas, y las que falles vuelven hasta que las aciertes.</div>
- <a class="fichas-go" href="fichas.html">📒 FICHAS DE REPASO</a>
- <a class="fichas-go" href="mapas.html" style="background:#7fd8ea">🧠 MAPAS MENTALES</a>
- <a class="fichas-go" href="ley.html" style="background:#b8f0c8">⚖️ LA LEY, CAPÍTULO A CAPÍTULO</a>
+ <div class="panel"><span class="cap">📚 Material de estudio</span>
+  <div class="mat">
+   <a class="mt" href="fichas.html#ab" style="background:#ffe27a"><i>📒</i><b>¿A O B?</b><small>Lo que más se confunde</small></a>
+   <a class="mt" href="fichas.html#vs" style="background:#ffc9a8"><i>💡</i><b>EL TRUCO CÁTEDRA</b><small>Dos ideas frente a frente</small></a>
+   <a class="mt" href="fichas.html#mn" style="background:#e3d8ff"><i>🧩</i><b>MNEMOTECNIA</b><small>Reglas para memorizar</small></a>
+   <a class="mt" href="fichas.html#plazos" style="background:#ffd6e7"><i>⏱️</i><b>PLAZOS CLAVE</b><small>Todos los plazos</small></a>
+   <a class="mt" href="mapas.html" style="background:#bfeef8"><i>🧠</i><b>MAPAS MENTALES</b><small>Cada tema de un vistazo</small></a>
+   <a class="mt" href="ley.html" style="background:#c7f2d4"><i>⚖️</i><b>LA LEY</b><small>Leyes 39 y 40, capítulo a capítulo</small></a>
+  </div></div>
  <div class="panel"><span class="cap">🎲 Simulacro de examen</span><p style="margin:4px 0">Preguntas mezcladas, como el día del examen.</p>
   ${CUERPO==="C1"?`<button class="go" data-t="SIM" data-m="A40,VI30,S20">EXAMEN REAL · 70 + SUPUESTO</button>
   <button class="go b" data-t="SIM" data-m="A40,VI30">PRIMERA PARTE · 70</button>

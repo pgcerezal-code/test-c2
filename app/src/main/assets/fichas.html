@@ -102,8 +102,11 @@ mark{background:var(--yed);color:inherit;border-radius:6px;padding:0 3px}
 .truco-t{font:800 15px 'Baloo 2','Fira Sans',sans-serif;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
 .spark{position:absolute;width:26px;height:26px}
 @media(max-width:400px){.tit h2{font-size:29px}.bc{grid-template-columns:92px minmax(0,1fr)}.bc svg{width:92px;height:92px}.bh b{font-size:23px}}
+.series{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.series a{flex:1 1 auto;text-align:center;text-decoration:none;color:#1d1d22;background:#fff;border:2px solid #1d1d22;border-radius:20px;padding:8px 10px;font-size:14px;font-weight:700;min-height:40px}.series a[aria-current=page]{background:#ffe27a}
+.marca-cc{display:flex;align-items:center;gap:10px;background:#13203a;border-radius:10px;padding:6px 12px;margin:10px 0 4px;color:#e6c46e;font:700 18px/1 "Fira Sans",sans-serif;letter-spacing:.5px}.marca-cc img{width:56px;height:auto;border-radius:4px}.marca-cc small{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:#fff;margin-top:3px}
 </style></head><body>
-<header><a href="index.html" class="volver">← Volver al test</a><h1 id="h1">Fichas de repaso</h1><p>Lo que más se confunde, en una ficha. Elige tema y repasa.</p></header>
+<header><a href="index.html" class="volver">← Volver al test</a><div class="marca-cc"><img src="logo.jpg" alt=""><span>CÁTEDRA CAPITAL<small>Oposiciones C1 y C2 · catedracapital.es</small></span></div><h1 id="h1">Fichas de repaso</h1><p id="sub">Elige tema y repasa.</p>
+<nav class="series" aria-label="Tipo de ficha"><a href="#ab" data-s="ab">📒 ¿A o B?</a><a href="#vs" data-s="vs">💡 El truco</a><a href="#mn" data-s="mn">🧩 Mnemotecnia</a><a href="#plazos" data-s="plazos">⏱️ Plazos</a></nav></header>
 <div class="cuerpos" role="group" aria-label="Cuerpo"><button data-c="C2">C2 · Auxiliar</button><button data-c="C1">C1 · Administrativo</button></div>
 <div class="filtro"><label for="sel">Tema</label><select id="sel"></select></div>
 <nav id="nav"></nav>
@@ -224,18 +227,22 @@ const orden=t=>{const m=t.match(/^Tema (\d+)/);if(m)return +m[1];const n=t.match
 const BANCO={C2:FICHAS,C1:FICHAS_C1};Object.values(BANCO).forEach(a=>a.sort((x,y)=>orden(x.tema)-orden(y.tema)));
 let CU='C2';try{const c=localStorage.getItem('cuerpo');if(c==='C1'||c==='C2')CU=c}catch(e){}
 if(!BANCO.C1.length)CU='C2';
+const SERIES={ab:{n:'¿A o B?',d:'Lo que más se confunde, en una ficha.',ok:x=>!x.tipo},vs:{n:'El truco Cátedra',d:'Dos ideas frente a frente.',ok:x=>x.tipo==='vs'},mn:{n:'Mnemotecnia Cátedra',d:'Reglas para memorizar.',ok:x=>x.tipo==='mn'},plazos:{n:'Plazos clave',d:'Todos los plazos, con truco.',ok:x=>x.tipo==='plazos'}};
+let SE=(location.hash||'').slice(1);if(!SERIES[SE])SE='ab';
 const sel=document.getElementById('sel');
-function cuerpo(c){CU=c;const F=BANCO[CU],temas=[...new Set(F.map(f=>f.tema))];
- document.getElementById('h1').textContent='Fichas de repaso · '+CU;
+function cuerpo(c){CU=c;const F=BANCO[CU].filter(SERIES[SE].ok),temas=[...new Set(F.map(f=>f.tema))];
+ document.getElementById('h1').textContent=SERIES[SE].n+' · '+CU;document.getElementById('sub').textContent=SERIES[SE].d+' Elige tema y repasa.';
+ document.querySelectorAll('.series a').forEach(a=>a.setAttribute('aria-current',a.dataset.s===SE?'page':'false'));
  document.querySelectorAll('.cuerpos button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.c===CU);b.disabled=!BANCO[b.dataset.c].length});
- const np=F.filter(f=>f.tipo==='plazos').length,nv=F.filter(f=>f.tipo==='vs').length,nm=F.filter(f=>f.tipo==='mn').length;
- sel.innerHTML='<option value="">Todos los temas ('+F.length+' fichas)</option>'+(np?'<option value="__plazos">⏱ Plazos clave ('+np+' fichas)</option>':'')+(nv?'<option value="__vs">💡 El truco Cátedra ('+nv+' fichas)</option>':'')+(nm?'<option value="__mn">🧠 Mnemotecnia Cátedra ('+nm+' fichas)</option>':'')+temas.map(t=>`<option>${esc(t)}</option>`).join('');
- try{const g=localStorage.getItem('fichas_tema_'+CU);if(g&&(temas.includes(g)||g==='__plazos'||g==='__vs'||g==='__mn'))sel.value=g}catch(e){}
+ sel.innerHTML='<option value="">Todos los temas ('+F.length+' fichas)</option>'+temas.map(t=>`<option>${esc(t)}</option>`).join('');
+ try{const g=localStorage.getItem('fichas_'+SE+'_'+CU);if(g&&temas.includes(g))sel.value=g}catch(e){}
  pintar()}
-function pintar(){const F=BANCO[CU],t=sel.value,fs=t==='__mn'?F.filter(f=>f.tipo==='mn'):t==='__vs'?F.filter(f=>f.tipo==='vs'):t==='__plazos'?F.filter(f=>f.tipo==='plazos'):t?F.filter(f=>f.tema===t):F;
+function pintar(){const F=BANCO[CU].filter(SERIES[SE].ok),t=sel.value,fs=t?F.filter(f=>f.tema===t):F;
  document.getElementById('fichas').innerHTML=fs.map(f=>`<p class="tema-et">${esc(f.tema)}</p>`+ficha(f)).join('');
  document.getElementById('nav').innerHTML=fs.map(f=>`<a href="#${f.id}">${esc(f.tit)}</a>`).join('');
- try{localStorage.setItem('fichas_tema_'+CU,t);localStorage.setItem('cuerpo',CU)}catch(e){}}
+ try{localStorage.setItem('fichas_'+SE+'_'+CU,t);localStorage.setItem('cuerpo',CU)}catch(e){}}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SERIES[h]&&h!==SE){SE=h;cuerpo(CU)}});
+document.querySelectorAll('.series a').forEach(a=>a.onclick=e=>{e.preventDefault();SE=a.dataset.s;history.replaceState(null,'','#'+SE);cuerpo(CU);scrollTo(0,0)});
 document.querySelectorAll('.cuerpos button').forEach(b=>b.onclick=()=>{cuerpo(b.dataset.c);scrollTo(0,0)});
 sel.onchange=()=>{pintar();scrollTo(0,0)};cuerpo(CU);
 }
